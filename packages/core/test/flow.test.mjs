@@ -147,3 +147,10 @@ test('refuses to run inside a frame: no server call, FramedError, error state', 
     assert.equal(calls.length, 0, 'never talks to the server');
   });
 });
+
+test('exported version matches package.json', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { version } = await import('../src/index.js');
+  const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(version, pkg.version);
+});

@@ -33,7 +33,7 @@ import { createRenderer } from './render/renderer.js';
 import { registerFieldType } from './render/registry.js';
 import { isFramed, FramedError } from './guard.js';
 
-export const version = '1.0.2';
+export const version = '1.1.0'; // keep in sync with package.json (checked by test)
 
 export { createFlow, registerFieldType, isFramed, FramedError };
 
