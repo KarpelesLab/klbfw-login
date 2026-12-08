@@ -260,6 +260,35 @@ test('oauth consent step translates [I18N:…] tokens and approves by submitting
   inst.destroy();
 });
 
+test('oauth consent Cancel sends decision=reject and follows the server result', async () => {
+  const calls = [];
+  const rest = (name, verb, params) => {
+    calls.push(params);
+    if (params.decision === 'reject') {
+      return ok({ complete: true, Redirect: '/oauth2_return?error=access_denied' });
+    }
+    return ok({
+      complete: false, initial: false, session: 's1', req: [],
+      message: '[I18N:user_flow_login_grant]',
+      fields: [{ cat: 'label', type: 'label', label: '[I18N:user_grant_approval]' }],
+    });
+  };
+
+  const el = document.createElement('div');
+  document.body.appendChild(el);
+  let completed = null;
+  const inst = mount(el, { rest, session: 's0', onComplete: (r) => { completed = r; } });
+  await tick();
+
+  const callsBefore = calls.length;
+  el.querySelector('.klb-login__button--secondary').click();
+  await tick();
+  assert.equal(calls.length, callsBefore + 1, 'exactly one call, no flow restart');
+  assert.deepEqual(calls.at(-1), { session: 's1', decision: 'reject' });
+  assert.equal(completed.redirect, '/oauth2_return?error=access_denied');
+  inst.destroy();
+});
+
 function otpRest(field, onSubmit) {
   return (name, verb, params) => {
     if (params.action) return ok({ session: 's1', req: [field.name], fields: [field] });

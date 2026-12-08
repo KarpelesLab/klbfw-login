@@ -160,8 +160,9 @@ export function createRenderer(element, controller, opts, t) {
     const ctx = buildStepContext(state, groups);
     const busy = state.status === 'submitting' || state.status === 'redirecting';
     const pwStep = isPasswordStep(groups);
-    // OAuth2 consent: only the button wording differs (Allow / Cancel); the
-    // step is submitted like any other, with whatever the server asked for.
+    // OAuth2 consent: Allow submits the step like any other; Cancel sends
+    // decision=reject so the server can tell the requesting client the user
+    // declined (instead of just abandoning the flow).
     const grantStep = isGrantStep(state.flowData);
 
     const form = el('form', { class: 'klb-login__form' });
@@ -266,8 +267,9 @@ export function createRenderer(element, controller, opts, t) {
       ),
     );
 
-    // Back to the start of the flow on non-initial steps.
-    if (state.flowData && !state.flowData.initial) {
+    // Consent step: Cancel rejects the grant. Other non-initial steps: Back to
+    // the start of the flow.
+    if (grantStep || (state.flowData && !state.flowData.initial)) {
       form.appendChild(
         el('div', { class: 'klb-login__footer' }, [
           el(
@@ -275,7 +277,12 @@ export function createRenderer(element, controller, opts, t) {
             {
               type: 'button',
               class: 'klb-login__button klb-login__button--secondary',
-              on: { click: () => controller.switchAction(state.action) },
+              disabled: grantStep && busy,
+              on: {
+                click: grantStep
+                  ? () => controller.submitKeyed('decision', 'reject')
+                  : () => controller.switchAction(state.action),
+              },
             },
             grantStep ? t('cancel') : t('back'),
           ),
