@@ -21,7 +21,8 @@
 //                            //   e.g. klbfw getRealm().Flags) — drives oauth_first
 //   renderers,               // optional { [fieldType]: spec|renderFn } overrides
 //   slots,                   // optional { header, footer } Node | string(HTML) | fn(ctx)
-//   onComplete(result),      // { user, token, redirect, data }
+//   onComplete(result),      // { user, token, redirect, data } — not fired when the
+//                            //   flow ends with show_code (the core displays the code)
 //   onError(err),            // FramedError (code 'framed') when run inside a frame
 //   onStateChange(state),
 //   onRedirect(url),         // default: window.location.href = url

@@ -25,4 +25,13 @@ export default {
   login_open_top: 'Ouvrir la page de connexion',
 
   btn_login_with_generic: 'Se connecter avec {provider}',
+
+  flow_show_code: 'Copiez ce code et collez-le dans {0} pour terminer la connexion.',
+  flow_show_code_generic: "Copiez ce code et collez-le dans l'application pour terminer la connexion.",
+  show_code_copy: 'Copier le code',
+  show_code_copied: 'Copié !',
+  show_code_copy_failed: 'Échec de la copie — sélectionnez le code et copiez-le manuellement',
+  show_code_expires: 'Ce code expire dans {time}.',
+  show_code_expired: 'Ce code a expiré.',
+  start_over: 'Recommencer',
 };

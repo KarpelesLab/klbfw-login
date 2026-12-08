@@ -25,4 +25,13 @@ export default {
   login_open_top: 'ログインページを開く',
 
   btn_login_with_generic: '{provider}でログイン',
+
+  flow_show_code: 'このコードをコピーして{0}に貼り付け、ログインを完了してください。',
+  flow_show_code_generic: 'このコードをコピーしてアプリケーションに貼り付け、ログインを完了してください。',
+  show_code_copy: 'コードをコピー',
+  show_code_copied: 'コピーしました',
+  show_code_copy_failed: 'コピーできませんでした。コードを選択して手動でコピーしてください',
+  show_code_expires: 'このコードの有効期限: 残り{time}',
+  show_code_expired: 'このコードは有効期限が切れました。',
+  start_over: '最初からやり直す',
 };

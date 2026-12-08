@@ -38,9 +38,14 @@ export function tokenName(value) {
   return m ? m[1] : value;
 }
 
+// Named args ({ name: 'x' } → `{name}`) or positional ones (a string, or an
+// array → `{0}`, `{1}`, …; a lone `%s` also takes the first one).
 function interpolate(str, args) {
-  if (!args || typeof str !== 'string') return str;
-  return str.replace(/\{(\w+)\}/g, (m, k) => (k in args ? String(args[k]) : m));
+  if (args == null || typeof str !== 'string') return str;
+  if (typeof args !== 'object') args = [args];
+  let out = str.replace(/\{(\w+)\}/g, (m, k) => (k in args && args[k] != null ? String(args[k]) : m));
+  if (Array.isArray(args) && args.length) out = out.replace('%s', String(args[0]));
+  return out;
 }
 
 // Merge host `messages` overrides over the built-in defaults, per locale.
@@ -70,10 +75,13 @@ export function createTranslator({ locale = FALLBACK_LOCALE, translate, messages
   return function t(key, args) {
     if (key == null) return '';
 
-    // Unwrap API token objects: { '@token': ['flow_action_login', {..}] }.
+    // Unwrap API token objects: { '@token': ['flow_action_login', {..}] }, or
+    // with positional args: { '@token': ['flow_show_code', 'My App', …] }.
     if (typeof key === 'object') {
       if (Array.isArray(key['@token'])) {
-        const [name, tokenArgs] = key['@token'];
+        const [name, ...rest] = key['@token'];
+        const tokenArgs =
+          rest.length === 1 && rest[0] && typeof rest[0] === 'object' ? rest[0] : rest.length ? rest : undefined;
         return t(name, args || tokenArgs);
       }
       // Unknown object shape — nothing sensible to translate.

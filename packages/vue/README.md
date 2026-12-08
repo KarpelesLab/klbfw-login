@@ -40,6 +40,8 @@ function onSuccess({ redirect }) { router.push(redirect || '/dashboard'); }
 
 - Props: `action`, `coreUrl`, `theme`, `messages`, `renderers`, `locale`, `translate`
 - Events: `@success` (`{ user, token, redirect, data }`), `@error`, `@state-change`, `@redirect`
+  (`@success` is not emitted when the flow ends with a code to copy — `show_code` — since
+  navigating away would hide it; the widget shows the code with a copy button instead.)
 - Slots: `#header`, `#footer`
 
 Set the core CDN URL globally via the plugin option `coreUrl`, or per-instance

@@ -37,4 +37,13 @@ export default {
   btn_login_with_line: 'Sign in with LINE',
   btn_login_with_amazon: 'Sign in with Amazon',
   btn_login_with_ethereum: 'Sign in with Ethereum',
+
+  flow_show_code: 'Copy this code and paste it into {0} to finish signing in.',
+  flow_show_code_generic: 'Copy this code and paste it into the application to finish signing in.',
+  show_code_copy: 'Copy code',
+  show_code_copied: 'Copied!',
+  show_code_copy_failed: 'Copy failed — select the code and copy it manually',
+  show_code_expires: 'This code expires in {time}.',
+  show_code_expired: 'This code has expired.',
+  start_over: 'Start over',
 };

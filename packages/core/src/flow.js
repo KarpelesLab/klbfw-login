@@ -98,6 +98,10 @@ export function createFlow(options = {}) {
 
     if (data.complete) {
       setStatus('complete');
+      // The flow ends by handing the user a code to paste into another app
+      // (e.g. a CLI or device sign-in). The renderer shows it; the host must
+      // not navigate away, so onComplete is deliberately not fired.
+      if (data.show_code && data.show_code.code) return;
       onComplete({
         user: data.user || null,
         token: data.Token || null,

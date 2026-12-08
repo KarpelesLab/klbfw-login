@@ -154,3 +154,23 @@ test('exported version matches package.json', async () => {
   const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
   assert.equal(version, pkg.version);
 });
+
+test('show_code completion ends in complete without firing onComplete', async () => {
+  let completed = null;
+  const f = createFlow({
+    rest: () => ok({ complete: true, Redirect: null, show_code: { code: 'abc', expires_in: 300 } }),
+    onComplete: (r) => { completed = r; },
+  });
+  await f.start();
+  assert.equal(f.getState().status, 'complete');
+  assert.equal(f.getState().flowData.show_code.code, 'abc');
+  assert.equal(completed, null);
+});
+
+test('translator handles positional @token args', async () => {
+  const { createTranslator } = await import('../src/i18n.js');
+  const t = createTranslator({ messages: { 'en-US': { two: '{0} and {1}', pct: 'hi %s' } } });
+  assert.equal(t({ '@token': ['two', 'a', 'b'] }), 'a and b');
+  assert.equal(t({ '@token': ['pct', 'bob'] }), 'hi bob');
+  assert.equal(t({ '@token': ['btn_login_with_generic', { provider: 'X' }] }), 'Sign in with X');
+});

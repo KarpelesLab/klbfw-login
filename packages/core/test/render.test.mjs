@@ -423,3 +423,43 @@ test('framed: renders a refusal with an open-in-new-window link and no form', as
     globalThis.window = realWindow;
   }
 });
+
+test('show_code completion renders the code with a copy button and does not fire onComplete', async () => {
+  const code = 'x'.repeat(300);
+  const rest = () =>
+    ok({
+      complete: true, Redirect: null,
+      show_code: { code, expires_in: 2 },
+      message: { '@token': ['flow_show_code', 'My CLI'] },
+    });
+
+  const el = document.createElement('div');
+  document.body.appendChild(el);
+  let completed = null;
+  const inst = mount(el, { rest, session: 's0', onComplete: (r) => { completed = r; } });
+  await tick();
+
+  assert.equal(completed, null, 'onComplete must not fire (host would navigate away)');
+  assert.equal(el.querySelector('.klb-login__message').textContent,
+    'Copy this code and paste it into My CLI to finish signing in.');
+  assert.equal(el.querySelector('.klb-login__code').textContent, code);
+  assert.match(el.querySelector('.klb-login__code-expiry').textContent, /expires in 0:02/);
+
+  let copied = null;
+  Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: async (s) => { copied = s; } },
+    configurable: true,
+  });
+  const copy = el.querySelector('.klb-login__button--primary');
+  copy.click();
+  await tick();
+  assert.equal(copied, code);
+  assert.equal(copy.textContent, 'Copied!');
+
+  await new Promise((r) => setTimeout(r, 2100));
+  assert.ok(el.querySelector('.klb-login__show-code--expired'), 'marked expired');
+  assert.equal(el.querySelector('.klb-login__code-expiry').textContent, 'This code has expired.');
+  assert.equal(copy.disabled, true);
+  assert.equal(el.querySelector('.klb-login__button--secondary').textContent, 'Start over');
+  inst.destroy();
+});

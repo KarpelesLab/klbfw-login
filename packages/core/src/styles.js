@@ -209,6 +209,27 @@ export const CSS = `
 .klb-login__oauth-button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); opacity: 0.95; }
 .klb-login__oauth-button img { width: 22px; height: 22px; object-fit: contain; }
 
+.klb-login__show-code { display: flex; flex-direction: column; gap: 1rem; }
+.klb-login__show-code .klb-login__message { margin: 0; }
+.klb-login__code {
+  padding: 0.75rem;
+  border: 1px solid var(--klb-login-border);
+  border-radius: var(--klb-login-field-radius);
+  background: var(--klb-login-input-bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  max-height: 12rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  user-select: all;
+  -webkit-user-select: all;
+}
+.klb-login__code-expiry { text-align: center; color: var(--klb-login-muted); font-size: 0.9rem; }
+.klb-login__show-code--expired .klb-login__code { opacity: 0.45; text-decoration: line-through; }
+.klb-login__show-code--expired .klb-login__code-expiry { color: var(--klb-login-error-fg); }
+
 .klb-login__loading { text-align: center; padding: 2rem 0; color: var(--klb-login-muted); }
 .klb-login__spinner {
   width: 26px; height: 26px; margin: 0 auto 0.75rem;

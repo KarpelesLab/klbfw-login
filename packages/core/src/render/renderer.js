@@ -40,6 +40,14 @@ export function createRenderer(element, controller, opts, t) {
   let lastFlowData = null;
   let pendingPassword = '';
   let localError = null;
+  // Show-code screen: expiry deadline (per flowData) and its countdown timer.
+  let codeDeadline = null;
+  let codeDeadlineFor = null;
+  let codeTimer = null;
+  const stopCodeTimer = () => {
+    if (codeTimer) clearInterval(codeTimer);
+    codeTimer = null;
+  };
 
   const runCleanups = () => {
     stepCleanups.forEach((fn) => {
@@ -297,6 +305,92 @@ export function createRenderer(element, controller, opts, t) {
     return { form, ctx, groups, focusable: !busy };
   };
 
+  // Copy text to the clipboard; falls back to selecting `node` + execCommand
+  // where the async Clipboard API is missing (insecure context, old browsers).
+  const copyText = async (text, node) => {
+    const nav = element.ownerDocument.defaultView && element.ownerDocument.defaultView.navigator;
+    if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
+      try {
+        await nav.clipboard.writeText(text);
+        return true;
+      } catch {
+        /* fall back */
+      }
+    }
+    try {
+      const doc = element.ownerDocument;
+      const range = doc.createRange();
+      range.selectNodeContents(node);
+      const sel = doc.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      return doc.execCommand('copy');
+    } catch {
+      return false;
+    }
+  };
+
+  // Final screen of a flow that ends with a code for the user to paste into
+  // another application (`show_code: { code, expires_in }`).
+  const renderShowCode = (state) => {
+    const { code, expires_in: expiresIn } = state.flowData.show_code;
+    const wrap = el('div', { class: 'klb-login__show-code' });
+
+    const message = resolvedText(state.flowData.message);
+    wrap.appendChild(el('div', { class: 'klb-login__message' }, message || t('flow_show_code_generic')));
+
+    const codeBox = el('div', { class: 'klb-login__code' }, String(code));
+    codeBox.setAttribute('translate', 'no'); // keep page translators off it
+    wrap.appendChild(codeBox);
+
+    const label = t('show_code_copy');
+    const copyBtn = el('button', { type: 'button', class: 'klb-login__button klb-login__button--primary' }, label);
+    let resetLabel = null;
+    copyBtn.addEventListener('click', async () => {
+      const ok = await copyText(String(code), codeBox);
+      copyBtn.textContent = ok ? t('show_code_copied') : t('show_code_copy_failed');
+      clearTimeout(resetLabel);
+      resetLabel = setTimeout(() => (copyBtn.textContent = label), 2000);
+    });
+    wrap.appendChild(copyBtn);
+
+    // Expiry countdown, when the server says how long the code lives.
+    const secs = Number(expiresIn);
+    if (secs > 0) {
+      if (codeDeadlineFor !== state.flowData) {
+        codeDeadlineFor = state.flowData;
+        codeDeadline = Date.now() + secs * 1000;
+      }
+      const expiry = el('div', { class: 'klb-login__code-expiry' });
+      wrap.appendChild(expiry);
+      const restart = el(
+        'button',
+        {
+          type: 'button',
+          class: 'klb-login__button klb-login__button--secondary',
+          on: { click: () => controller.switchAction(state.action) },
+        },
+        t('start_over'),
+      );
+      const tick = () => {
+        const left = Math.max(0, Math.ceil((codeDeadline - Date.now()) / 1000));
+        if (left > 0) {
+          const time = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+          expiry.textContent = t('show_code_expires', { time });
+          return;
+        }
+        stopCodeTimer();
+        wrap.classList.add('klb-login__show-code--expired');
+        expiry.textContent = t('show_code_expired');
+        copyBtn.disabled = true;
+        if (!restart.parentNode) wrap.appendChild(restart);
+      };
+      tick();
+      if (!wrap.classList.contains('klb-login__show-code--expired')) codeTimer = setInterval(tick, 1000);
+    }
+    return wrap;
+  };
+
   // Append a field via its registry spec, collecting any step-enter cleanup.
   function appendField(parent, field, ctx, overridesMap) {
     const spec = resolveFieldSpec(field, overridesMap);
@@ -331,6 +425,7 @@ export function createRenderer(element, controller, opts, t) {
     }
     lastFlowData = state.flowData;
 
+    stopCodeTimer();
     clear(element);
     element.classList.add('klb-login');
 
@@ -400,6 +495,8 @@ export function createRenderer(element, controller, opts, t) {
           t('try_again'),
         ),
       );
+    } else if (state.status === 'complete' && state.flowData && state.flowData.show_code && state.flowData.show_code.code) {
+      element.appendChild(renderShowCode(state));
     } else if (state.status === 'complete' || state.status === 'redirecting') {
       element.appendChild(spinner(t('loading')));
     } else {
@@ -413,6 +510,7 @@ export function createRenderer(element, controller, opts, t) {
   return {
     render,
     destroy() {
+      stopCodeTimer();
       runCleanups();
       clear(element);
     },
