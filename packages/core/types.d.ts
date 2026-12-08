@@ -90,11 +90,18 @@ export const version: string;
 export function mount(element: HTMLElement, opts: MountOptions): MountInstance;
 export function createFlow(opts: CreateFlowOptions): FlowController;
 export function registerFieldType(name: string, spec: FieldSpec): () => void;
+/** True when running in a frame; the flow refuses to run there. */
+export function isFramed(): boolean;
+/** Passed to onError when the flow refuses to run inside a frame. */
+export class FramedError extends Error {
+  readonly code: 'framed';
+}
 
 declare const _default: {
   mount: typeof mount;
   createFlow: typeof createFlow;
   registerFieldType: typeof registerFieldType;
+  isFramed: typeof isFramed;
   version: string;
 };
 export default _default;

@@ -1,7 +1,7 @@
 // Headless FlowController tests — no DOM required.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createFlow } from '../src/index.js';
+import { createFlow, FramedError } from '../src/index.js';
 
 const ok = (data) => Promise.resolve({ result: 'success', data });
 
@@ -111,4 +111,39 @@ test('a result:"redirect" response is followed, not shown as an error', async ()
 
 test('requires a rest function', () => {
   assert.throws(() => createFlow({}), /rest/);
+});
+
+// Run `fn` with a fake framed `window` (top/parent are other windows).
+async function whileFramed(fn) {
+  const had = Object.prototype.hasOwnProperty.call(globalThis, 'window');
+  const prev = globalThis.window;
+  const parent = {};
+  globalThis.window = { top: parent, parent, frameElement: null };
+  try {
+    await fn();
+  } finally {
+    if (had) globalThis.window = prev;
+    else delete globalThis.window;
+  }
+}
+
+test('refuses to run inside a frame: no server call, FramedError, error state', async () => {
+  await whileFramed(async () => {
+    const calls = [];
+    let error = null;
+    const f = createFlow({
+      rest: (...args) => { calls.push(args); return ok({ session: 's1', fields: [] }); },
+      t: (k) => k,
+      onError: (e) => { error = e; },
+    });
+    for (const op of [() => f.start('login'), () => f.resume('s0'), () => f.submit(), () => f.oauth('google'), () => f.submitKeyed('k', 'v')]) {
+      error = null;
+      await op();
+      assert.ok(error instanceof FramedError);
+      assert.equal(error.code, 'framed');
+      assert.equal(f.getState().status, 'error');
+      assert.equal(f.getState().error, 'login_framed');
+    }
+    assert.equal(calls.length, 0, 'never talks to the server');
+  });
 });

@@ -10,6 +10,7 @@
 // Ported and generalized from atonline-console's AuthFlow.vue.
 
 import { flowCall, formatError, getRedirectUrl } from './transport.js';
+import { isFramed, FramedError } from './guard.js';
 
 // Status values surfaced through onStateChange:
 //   'loading'     — a flow step is being fetched (initial / switch)
@@ -112,6 +113,14 @@ export function createFlow(options = {}) {
   // Shared wrapper: run a User:flow call, apply the result, format failures.
   const run = async (params, { status = 'submitting' } = {}) => {
     if (destroyed) return;
+    // Never talk to the server from inside a frame (see guard.js). Checked on
+    // every call so no entry point (start/resume/submit/oauth/…) can bypass it.
+    if (isFramed()) {
+      const err = new FramedError();
+      onError(err);
+      setStatus('error', t('login_framed'));
+      return;
+    }
     setStatus(status);
     try {
       const data = await flowCall(rest, params);

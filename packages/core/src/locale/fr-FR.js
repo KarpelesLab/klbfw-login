@@ -21,6 +21,8 @@ export default {
   passwords_do_not_match: 'Les mots de passe ne correspondent pas',
   invalid_auth_response: 'Réponse invalide du service d’authentification',
   auth_failed: 'Échec de l’authentification',
+  login_framed: 'Cette page de connexion ne peut pas être utilisée à l’intérieur d’un autre site. Ouvrez-la dans sa propre fenêtre pour continuer.',
+  login_open_top: 'Ouvrir la page de connexion',
 
   btn_login_with_generic: 'Se connecter avec {provider}',
 };

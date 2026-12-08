@@ -21,6 +21,8 @@ export default {
   passwords_do_not_match: 'パスワードが一致しません',
   invalid_auth_response: '認証サービスからの応答が不正です',
   auth_failed: '認証に失敗しました',
+  login_framed: 'このログインページは他のサイト内では使用できません。続行するには、新しいウィンドウで開いてください。',
+  login_open_top: 'ログインページを開く',
 
   btn_login_with_generic: '{provider}でログイン',
 };

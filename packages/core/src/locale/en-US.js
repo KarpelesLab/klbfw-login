@@ -25,6 +25,8 @@ export default {
   passwords_do_not_match: 'Passwords do not match',
   invalid_auth_response: 'Invalid response from authentication service',
   auth_failed: 'Authentication failed',
+  login_framed: 'This sign-in page cannot be used inside another site. Open it in its own window to continue.',
+  login_open_top: 'Open sign-in page',
 
   btn_login_with_generic: 'Sign in with {provider}',
   btn_login_with_google: 'Sign in with Google',

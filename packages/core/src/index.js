@@ -22,7 +22,7 @@
 //   renderers,               // optional { [fieldType]: spec|renderFn } overrides
 //   slots,                   // optional { header, footer } Node | string(HTML) | fn(ctx)
 //   onComplete(result),      // { user, token, redirect, data }
-//   onError(err),
+//   onError(err),            // FramedError (code 'framed') when run inside a frame
 //   onStateChange(state),
 //   onRedirect(url),         // default: window.location.href = url
 // }
@@ -31,10 +31,11 @@ import { createFlow } from './flow.js';
 import { createTranslator } from './i18n.js';
 import { createRenderer } from './render/renderer.js';
 import { registerFieldType } from './render/registry.js';
+import { isFramed, FramedError } from './guard.js';
 
 export const version = '1.0.2';
 
-export { createFlow, registerFieldType };
+export { createFlow, registerFieldType, isFramed, FramedError };
 
 // Apply theme values as `--klb-login-*` custom properties on the root element.
 function applyTheme(element, theme) {
@@ -97,4 +98,4 @@ export function mount(element, opts = {}) {
   };
 }
 
-export default { mount, createFlow, registerFieldType, version };
+export default { mount, createFlow, registerFieldType, isFramed, version };

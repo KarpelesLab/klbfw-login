@@ -13,6 +13,7 @@ import { normalizeFlags } from '../realm-flags.js';
 import { resolveFieldSpec } from './registry.js';
 import { registerBuiltins } from './fields/index.js';
 import { isPasskeySupported } from '../passkey.js';
+import { isFramed } from '../guard.js';
 import { tokenName } from '../i18n.js';
 import {
   groupFields,
@@ -365,6 +366,26 @@ export function createRenderer(element, controller, opts, t) {
           element.querySelector('[data-klb-autofocus]') ||
           element.querySelector('.klb-login__input, .klb-login__select');
         if (target) target.focus();
+      }
+    } else if (state.status === 'error' && isFramed()) {
+      // Refused to run in a frame: no form, no retry — only a way out to a
+      // top-level window where the user can see what they are signing in to.
+      element.appendChild(el('div', { class: 'klb-login__error' }, t('login_framed')));
+      const href = element.ownerDocument.location && element.ownerDocument.location.href;
+      if (href && /^https?:/.test(href)) {
+        element.appendChild(
+          el(
+            'a',
+            {
+              class: 'klb-login__button klb-login__button--primary',
+              style: { marginTop: '1rem', display: 'block', textAlign: 'center' },
+              href,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+            },
+            t('login_open_top'),
+          ),
+        );
       }
     } else if (state.status === 'error') {
       element.appendChild(el('div', { class: 'klb-login__error' }, state.error || t('auth_failed')));

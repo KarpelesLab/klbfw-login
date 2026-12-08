@@ -393,3 +393,33 @@ test('initial step: oauth_first puts OAuth above labels; submessage only when it
   assert.equal(b.querySelector('.klb-login__submessage').textContent, 'Sign in or sign up');
   ib.destroy();
 });
+
+test('framed: renders a refusal with an open-in-new-window link and no form', async () => {
+  const realWindow = globalThis.window;
+  const parent = {};
+  globalThis.window = { top: parent, parent, frameElement: null };
+  try {
+    const calls = [];
+    let error = null;
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    const inst = mount(el, {
+      rest: (...a) => { calls.push(a); return ok({ session: 's1', fields: [] }); },
+      onError: (e) => { error = e; },
+    });
+    await tick();
+    assert.equal(calls.length, 0);
+    assert.equal(error && error.code, 'framed');
+    assert.equal(el.querySelector('form'), null);
+    assert.match(el.querySelector('.klb-login__error').textContent, /cannot be used inside another site/);
+    assert.equal(el.querySelector('button'), null, 'no Try again button');
+    const link = el.querySelector('a.klb-login__button');
+    if (/^https?:/.test(document.location.href)) {
+      assert.equal(link.target, '_blank');
+      assert.equal(link.rel, 'noopener noreferrer');
+    }
+    inst.destroy();
+  } finally {
+    globalThis.window = realWindow;
+  }
+});
